@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}UnityGig{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/modern.css') }}">
+</head>
+
+<body>
+    {% if session.get('user_id') %}
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">U</span>Unity<span>Gig</span></a>
+        <div class="nav-caption">WORKSPACE</div>
+        <a href="{{ url_for('dashboard') }}">▦ &nbsp; Overview</a>
+        {% if session.get('role') == 'customer' %}<a href="{{ url_for('services') }}">✦ &nbsp; Find services</a>{% endif %}
+        {% if session.get('role') == 'admin' %}<a href="{{ url_for('admin_bookings') }}">▤ &nbsp; All bookings</a><a
+            href="{{ url_for('admin_services') }}">✦ &nbsp; Manage services</a>{% endif %}
+        {% if session.get('role') == 'worker' %}<a href="{{ url_for('worker_jobs') }}">◈ &nbsp; My jobs</a>{% endif %}
+        <a href="{{ url_for('profile') }}">♙ &nbsp; My profile</a>
+        <div class="sidebar-bottom"><div class="avatar">{{ session.get('name','U')[:1]|upper }}</div><div><b>{{ session.get('name') }}</b><small>{{ session.get('role')|title }}</small></div></div>
+    </aside>
+    {% endif %}
+    <main class="{% if session.get('user_id') %}main{% else %}public-main{% endif %}">
+    {% if session.get('user_id') %}<header class="topbar"><strong>{% block page_heading %}Workspace{% endblock %}</strong><div><span class="role-chip">{{ session.get('role')|title }}</span><a class="button button-light button-small" href="{{ url_for('logout') }}">Sign out ↗</a></div></header>{% endif %}
+    <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+    </div>
+    </main>
+    <script src="{{ url_for('static',filename='js/main.js') }}"></script>
+</body>
+
+</html>
