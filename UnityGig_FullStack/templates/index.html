@@ -1,4 +1,63 @@
-{% extends 'base.html' %}{% block title %}UnityGig | Community services{% endblock %}
-{% block content %}<section class="hero"><div><span class="eyebrow">COMMUNITY SERVICES, REIMAGINED</span><h1>Good work.<br><em>Fair chances.</em><br>Stronger communities.</h1><p>Discover trusted local services, find meaningful work and grow together with your community.</p><div class="hero-actions"><a class="button" href="{{ url_for('register') }}">Get started →</a><a class="button button-light" href="{{ url_for('login') }}">Sign in</a></div><div class="hero-points"><span>✦ Fair job allocation</span><span>✦ Local opportunities</span><span>✦ Community first</span></div></div><div class="hero-art"><div class="art-orbit"></div><div class="art-card"><div class="art-icon">🤝</div><h3>Work together.<br>Grow together.</h3><p>One platform for your neighbourhood.</p><div class="art-tag">UNITY IN EVERY OPPORTUNITY</div></div></div></section>
-<section class="section"><div class="section-heading"><div><span class="eyebrow">WHAT YOU NEED, NEAR YOU</span><h2>Services made simple</h2></div><a href="{{ url_for('register') }}">Join UnityGig →</a></div><div class="service-grid">{% for s in services %}<article class="service-card"><div class="service-emoji">{{ ['🧹','🔧','💡','🌱','🎨','🏠'][loop.index0 % 6] }}</div><h3>{{ s.name }}</h3><p>{{ s.description }}</p><b>₹{{ '%.0f'|format(s.price) }}</b></article>{% endfor %}</div></section>
+{% extends 'base.html' %}
+{% block title %}UnityGig | Trusted home services, right around the corner{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEIGHBOURHOOD, TAKEN CARE OF</span>
+        <h1>More time for<br>what feels like <em>home.</em></h1>
+        <p>Book dependable local professionals for the little jobs and big to-dos around your home.</p>
+        <form class="hero-search" role="search" onsubmit="return false">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <label class="sr-only" for="service-search">What service do you need?</label>
+            <input id="service-search" type="search" placeholder="Try “cleaning” or “plumbing”" autocomplete="off" data-service-search>
+            <a class="button" href="#services">Explore <span aria-hidden="true">→</span></a>
+        </form>
+        <div class="hero-assurance"><span class="assurance-check">✓</span> Local professionals <i></i> Clear upfront pricing <i></i> Easy booking</div>
+    </div>
+    <div class="hero-visual" aria-label="UnityGig helps neighbours find trusted home services">
+        <div class="visual-sun"></div><div class="visual-plant plant-one">✿</div><div class="visual-plant plant-two">✦</div>
+        <div class="visual-room"><div class="room-window"><span></span><span></span><span></span><span></span></div><div class="room-shelf"></div><div class="room-vase">✿</div><div class="room-sofa"><span></span><i></i></div><div class="room-table"></div><div class="room-rug"></div></div>
+        <div class="floating-note note-top"><span class="note-icon">✦</span><span><b>Home, sorted.</b><small>One good booking at a time</small></span></div>
+        <div class="floating-note note-bottom"><span class="note-avatar">✓</span><span><b>Neighbourhood favourite</b><small>Fair work. Thoughtful service.</small></span></div>
+        <div class="visual-caption">A little help goes a long way <span>✦</span></div>
+    </div>
+</section>
+
+<section class="section services-section" id="services">
+    <div class="section-heading">
+        <div><span class="eyebrow">A GOOD PLACE TO START</span><h2>What can we help with?</h2><p class="section-subtitle">The everyday essentials, from people in your community.</p></div>
+        <span class="section-side-note"><span>✳</span> Thoughtfully local</span>
+    </div>
+    <div class="category-pills" role="group" aria-label="Filter services">
+        <button class="filter-chip is-active" type="button" data-service-filter="all" aria-pressed="true">Everything</button>
+        <button class="filter-chip" type="button" data-service-filter="cleaning" aria-pressed="false">Cleaning</button>
+        <button class="filter-chip" type="button" data-service-filter="repairs" aria-pressed="false">Repairs</button>
+        <button class="filter-chip" type="button" data-service-filter="home" aria-pressed="false">Home & garden</button>
+    </div>
+    <div class="service-grid landing-service-grid" data-service-list>
+        {% for s in services %}
+        {% set service_name = s.name|lower %}
+        {% if 'clean' in service_name %}{% set category = 'cleaning' %}{% elif 'plumb' in service_name or 'electric' in service_name or 'repair' in service_name %}{% set category = 'repairs' %}{% else %}{% set category = 'home' %}{% endif %}
+        <article class="service-card landing-service-card" data-service-card data-category="{{ category }}" data-search="{{ s.name }} {{ s.description }}">
+            <div class="service-card-top"><span class="service-emoji">{% if 'clean' in service_name %}🧹{% elif 'plumb' in service_name %}🔧{% elif 'electric' in service_name %}💡{% elif 'garden' in service_name %}🌱{% elif 'paint' in service_name %}🎨{% else %}🏠{% endif %}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+            <span class="service-category">{{ category|replace('home', 'HOME & GARDEN')|replace('cleaning', 'CLEANING')|replace('repairs', 'REPAIRS') }}</span>
+            <h3>{{ s.name }}</h3><p>{{ s.description }}</p>
+            <div class="service-card-footer"><span>Starting at <b>₹{{ '%.0f'|format(s.price) }}</b></span><a href="{{ url_for('register') }}" aria-label="Get started with {{ s.name }}">Get started <span aria-hidden="true">→</span></a></div>
+        </article>
+        {% else %}
+        <div class="empty-state service-empty"><div>✳</div><h3>New services are on the way</h3><p>Check back soon to see what's available in your neighbourhood.</p></div>
+        {% endfor %}
+    </div>
+    <p class="filter-empty" data-filter-empty hidden>No services match that search. Try another word.</p>
+</section>
+
+<section class="community-strip" id="how-it-works">
+    <div class="community-copy"><span class="eyebrow">GOOD FOR YOUR HOME. GOOD FOR YOUR COMMUNITY.</span><h2>When neighbours thrive,<br><em>we all do.</em></h2><p>UnityGig brings customers and local workers together, with fairer opportunities built into every step.</p><a class="button button-dark" href="{{ url_for('register') }}">Be part of it <span aria-hidden="true">→</span></a></div>
+    <div class="community-steps">
+        <article><span class="step-number">01</span><div class="step-symbol">⌕</div><h3>Find your fit</h3><p>Browse practical services, with clear starting prices.</p></article>
+        <article><span class="step-number">02</span><div class="step-symbol">▣</div><h3>Pick a time</h3><p>Tell us where and when you need a helping hand.</p></article>
+        <article><span class="step-number">03</span><div class="step-symbol">✦</div><h3>Make it happen</h3><p>Local workers get a fair shot at every new request.</p></article>
+    </div>
+</section>
+<footer class="site-footer"><a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">U</span><span class="brand-word">UnityGig</span></a><span>Made for homes, powered by neighbours. <span aria-hidden="true">✦</span></span><a href="{{ url_for('register') }}">Join the community ↗</a></footer>
 {% endblock %}

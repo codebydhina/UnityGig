@@ -1,2 +1,46 @@
-{% extends 'base.html' %}{% block title %}Services | UnityGig{% endblock %}{% block page_heading %}Find services{% endblock %}
-{% block content %}<div class="welcome"><div><span class="eyebrow">LOCAL HELP, MADE EASY</span><h1>Find a service</h1><p class="muted">Choose a service and tell us when you need it.</p></div></div><div class="service-grid">{% for s in services %}<article class="service-card"><div class="service-emoji">{{ ['🧹','🔧','💡','🌱','🎨','🏠'][loop.index0 % 6] }}</div><h3>{{ s.name }}</h3><p>{{ s.description }}</p><div class="service-bottom"><b>₹{{ '%.0f'|format(s.price) }}</b></div><form method="post" action="{{ url_for('book_service',service_id=s.id) }}" class="booking-form"><label>Service address<textarea name="address" required placeholder="Enter your complete address"></textarea></label><div class="form-row"><label>Date<input type="date" name="service_date" min="{{ today or '' }}" required></label><label>Time<select name="time_slot"><option>Morning (9 AM–12 PM)</option><option>Afternoon (12 PM–4 PM)</option><option>Evening (4 PM–7 PM)</option></select></label></div><label>Additional details<textarea name="notes" placeholder="Optional notes"></textarea></label><button class="button full">Request this service →</button></form></article>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Explore services | UnityGig{% endblock %}
+{% block page_heading %}Explore services{% endblock %}
+{% block content %}
+<section class="catalog-hero">
+    <div><span class="eyebrow">LOCAL HELP, RIGHT WHEN YOU NEED IT</span><h1>Make room for <em>your day.</em></h1><p>Choose a service, share a few details, and we'll take it from there.</p></div>
+    <div class="catalog-mark" aria-hidden="true">✳</div>
+</section>
+<div class="catalog-toolbar">
+    <div class="catalog-count"><b>{{ services|length }}</b> services for your home</div>
+    <label class="catalog-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search services</span><input type="search" placeholder="Search a service" autocomplete="off" data-service-search></label>
+</div>
+<div class="category-pills catalog-pills" role="group" aria-label="Filter services">
+    <button class="filter-chip is-active" type="button" data-service-filter="all" aria-pressed="true">Everything</button>
+    <button class="filter-chip" type="button" data-service-filter="cleaning" aria-pressed="false">Cleaning</button>
+    <button class="filter-chip" type="button" data-service-filter="repairs" aria-pressed="false">Repairs</button>
+    <button class="filter-chip" type="button" data-service-filter="home" aria-pressed="false">Home & garden</button>
+</div>
+<div class="service-grid catalog-grid" data-service-list>
+    {% for s in services %}
+    {% set service_name = s.name|lower %}
+    {% if 'clean' in service_name %}{% set category = 'cleaning' %}{% elif 'plumb' in service_name or 'electric' in service_name or 'repair' in service_name %}{% set category = 'repairs' %}{% else %}{% set category = 'home' %}{% endif %}
+    <article class="service-card catalog-card" data-service-card data-category="{{ category }}" data-search="{{ s.name }} {{ s.description }}">
+        <div class="service-card-top"><span class="service-emoji">{% if 'clean' in service_name %}🧹{% elif 'plumb' in service_name %}🔧{% elif 'electric' in service_name %}💡{% elif 'garden' in service_name %}🌱{% elif 'paint' in service_name %}🎨{% else %}🏠{% endif %}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+        <span class="service-category">{{ category|replace('home', 'HOME & GARDEN')|replace('cleaning', 'CLEANING')|replace('repairs', 'REPAIRS') }}</span>
+        <h2>{{ s.name }}</h2><p>{{ s.description }}</p>
+        <div class="catalog-price"><span>Starting at</span><b>₹{{ '%.0f'|format(s.price) }}</b></div>
+        <details class="booking-details">
+            <summary class="button full">Book this service <span aria-hidden="true">→</span></summary>
+            <form method="post" action="{{ url_for('book_service',service_id=s.id) }}" class="booking-form">
+                <label>Service address<textarea name="address" required autocomplete="street-address" placeholder="House / flat, street, neighbourhood"></textarea></label>
+                <div class="form-row">
+                    <label>Date<input type="date" name="service_date" min="{{ today }}" required></label>
+                    <label>Time<select name="time_slot" required><option value="" disabled selected>Choose a time</option><option>Morning (9 AM–12 PM)</option><option>Afternoon (12 PM–4 PM)</option><option>Evening (4 PM–7 PM)</option></select></label>
+                </div>
+                <label>Anything else we should know? <span class="optional-label">Optional</span><textarea name="notes" placeholder="Add helpful details for your service professional"></textarea></label>
+                <button class="button full" type="submit">Request booking <span aria-hidden="true">→</span></button>
+            </form>
+        </details>
+    </article>
+    {% else %}
+    <div class="empty-state service-empty"><div>✳</div><h3>No services available just yet</h3><p>Check back soon for local help around your home.</p></div>
+    {% endfor %}
+</div>
+<p class="filter-empty" data-filter-empty hidden>No services match that search. Try another word.</p>
+{% endblock %}

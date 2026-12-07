@@ -4,8 +4,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>{% block title %}UnityGig{% endblock %}</title>
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Book trusted local home services and find fair work opportunities with UnityGig.">
+    <title>{% block title %}UnityGig | Your neighbourhood, taken care of{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static',filename='css/modern.css') }}">
 </head>
@@ -13,25 +18,56 @@
 <body>
     {% if session.get('user_id') %}
     <aside class="sidebar">
-        <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">U</span>Unity<span>Gig</span></a>
-        <div class="nav-caption">WORKSPACE</div>
-        <a href="{{ url_for('dashboard') }}">▦ &nbsp; Overview</a>
-        {% if session.get('role') == 'customer' %}<a href="{{ url_for('services') }}">✦ &nbsp; Find services</a>{% endif %}
-        {% if session.get('role') == 'admin' %}<a href="{{ url_for('admin_bookings') }}">▤ &nbsp; All bookings</a><a
-            href="{{ url_for('admin_services') }}">✦ &nbsp; Manage services</a>{% endif %}
-        {% if session.get('role') == 'worker' %}<a href="{{ url_for('worker_jobs') }}">◈ &nbsp; My jobs</a>{% endif %}
-        <a href="{{ url_for('profile') }}">♙ &nbsp; My profile</a>
-        <div class="sidebar-bottom"><div class="avatar">{{ session.get('name','U')[:1]|upper }}</div><div><b>{{ session.get('name') }}</b><small>{{ session.get('role')|title }}</small></div></div>
+        <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">U</span><span class="brand-word">UnityGig</span></a>
+        <div class="nav-caption">YOUR WORKSPACE</div>
+        <a href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span> Overview</a>
+        {% if session.get('role') == 'customer' %}<a href="{{ url_for('services') }}"><span class="nav-icon">✳</span> Find services</a>{% endif %}
+        {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin_bookings') }}"><span class="nav-icon">▤</span> All bookings</a>
+        <a href="{{ url_for('admin_services') }}"><span class="nav-icon">✳</span> Manage services</a>
+        {% endif %}
+        {% if session.get('role') == 'worker' %}<a href="{{ url_for('worker_jobs') }}"><span class="nav-icon">◈</span> My jobs</a>{% endif %}
+        <a href="{{ url_for('profile') }}"><span class="nav-icon">♙</span> My profile</a>
+        <div class="sidebar-help"><span>✦</span><b>Good work starts here.</b><small>Every booking supports local talent.</small></div>
+        <div class="sidebar-bottom">
+            <div class="avatar">{{ session.get('name','U')[:1]|upper }}</div>
+            <div class="sidebar-user"><b>{{ session.get('name') }}</b><small>{{ session.get('role')|title }}</small></div>
+            <a class="signout-icon" href="{{ url_for('logout') }}" aria-label="Sign out" title="Sign out">↗</a>
+        </div>
     </aside>
+    {% else %}
+    <header class="public-header">
+        <a class="brand" href="{{ url_for('index') }}"><span class="brand-icon">U</span><span class="brand-word">UnityGig</span></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="public-nav" aria-label="Open menu"><span></span><span></span></button>
+        <nav class="public-nav" id="public-nav">
+            <a href="{{ url_for('index') }}#services">Explore services</a>
+            <a href="{{ url_for('index') }}#how-it-works">How it works</a>
+            <div class="nav-actions">
+                <a class="nav-signin" href="{{ url_for('login') }}">Sign in</a>
+                <a class="button button-small" href="{{ url_for('register') }}">Join UnityGig <span aria-hidden="true">↗</span></a>
+            </div>
+        </nav>
+    </header>
     {% endif %}
     <main class="{% if session.get('user_id') %}main{% else %}public-main{% endif %}">
-    {% if session.get('user_id') %}<header class="topbar"><strong>{% block page_heading %}Workspace{% endblock %}</strong><div><span class="role-chip">{{ session.get('role')|title }}</span><a class="button button-light button-small" href="{{ url_for('logout') }}">Sign out ↗</a></div></header>{% endif %}
-    <div class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
-    {% block content %}{% endblock %}
-    </div>
+        {% if session.get('user_id') %}
+        <header class="topbar">
+            <strong>{% block page_heading %}Your workspace{% endblock %}</strong>
+            <div><span class="role-chip">{{ session.get('role')|title }}</span><a class="button button-light button-small" href="{{ url_for('logout') }}">Sign out <span aria-hidden="true">↗</span></a></div>
+        </header>
+        {% endif %}
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack" role="status" aria-live="polite">
+                {% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
     </main>
-    <script src="{{ url_for('static',filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static',filename='js/main.js') }}" defer></script>
 </body>
 
 </html>

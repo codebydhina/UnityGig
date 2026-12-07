@@ -1,21 +1,24 @@
 # UnityGig — Full-stack local development
 
-A beginner-friendly SIH prototype with separate frontend templates, Flask backend and MySQL database.
+A beginner-friendly SIH prototype with responsive frontend templates, a Flask backend and a local SQLite database by default. MySQL is also supported.
 
 ## Architecture
 - Frontend: HTML templates + CSS + JavaScript (Jinja templates)
 - Backend: Python Flask (`app.py`)
-- Database: MySQL (`database/unitygig.sql`)
+- Database: SQLite (`database/unitygig.db`) by default; optional MySQL (`database/unitygig.sql`)
 - Authentication: Flask sessions + Werkzeug password hashing
 - Fair allocation: Admin allocation route chooses the available worker with the lowest `completed_jobs`, then lowest user ID.
 
 ## 1. Install prerequisites
 1. Install Python 3.10+.
-2. Install MySQL Community Server and MySQL Workbench (or use XAMPP if it includes MySQL/MariaDB).
+2. (Optional) Install MySQL Community Server and MySQL Workbench (or use XAMPP if it includes MySQL/MariaDB).
 3. Install VS Code.
 4. In VS Code, open this `UnityGig_FullStack` folder.
 
 ## 2. Create the database
+SQLite is the default. The app creates `database/unitygig.db`, its tables and starter services the first time it runs.
+
+To use MySQL instead:
 1. Start the MySQL server.
 2. Open MySQL Workbench and connect to your local server.
 3. Open `database/unitygig.sql`.
@@ -29,12 +32,18 @@ mysql -u root -p < database/unitygig.sql
 
 ## 3. Configure the app
 1. Copy `.env.example` and rename the copy to `.env`.
-2. Edit `.env` and set your actual MySQL password in `DB_PASSWORD`.
+2. Leave `DB_TYPE=sqlite` to use the local database, or choose `DB_TYPE=mysql` and set your MySQL password.
 3. Do not share or upload `.env`.
 
 Example:
 ```env
 SECRET_KEY=make-this-a-long-random-string
+DB_TYPE=sqlite
+SQLITE_PATH=database/unitygig.db
+```
+
+For MySQL, set `DB_TYPE=mysql` and configure:
+```env
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
@@ -68,7 +77,7 @@ pip install -r requirements.txt
 ```
 
 ## 6. Create the first admin account
-Run this helper from the activated virtual environment:
+SQLite mode seeds local demo accounts on first run. For your own administrator account, run this helper from the activated virtual environment:
 ```bash
 python create_admin.py
 ```
@@ -81,6 +90,11 @@ python app.py
 ```
 Open this address in Chrome:
 http://127.0.0.1:5000
+
+If port 5000 is already in use, start Flask on port 5001 instead:
+```bash
+python -m flask --app app run --host 127.0.0.1 --port 5001
+```
 
 Keep the terminal running while you use the app. Stop the server with `Ctrl + C`.
 
