@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard — UnityGig</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <main class="container py-4">
+        <!-- Welcome Banner -->
+        <div class="ug-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h3 class="mb-1" id="welcomeHeading">Welcome back!</h3>
+                <p class="text-ug-muted small mb-0" id="profileSub">Manage your bookings, community pools, and cooperative votes.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="services.html" class="btn btn-ug-outline btn-sm">Find Services</a>
+                <a href="booking.html" class="btn btn-ug-primary btn-sm">+ New Booking</a>
+            </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="kpiActive">0</div>
+                    <div class="small text-ug-muted">Active Bookings</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="kpiCompleted">0</div>
+                    <div class="small text-ug-muted">Completed Services</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="kpiPools">0</div>
+                    <div class="small text-ug-muted">Joined Pools</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="kpiNotif">0</div>
+                    <div class="small text-ug-muted">Unread Notifications</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Bookings Table -->
+            <div class="col-lg-8">
+                <div class="ug-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">My Bookings & Live Status</h5>
+                        <button class="btn btn-ug-ivory btn-sm" onclick="loadCustomerDashboard()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle small">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Worker</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingsTableBody">
+                                <tr><td colspan="6" class="text-center text-ug-muted py-4">Loading bookings...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Nearby Workers -->
+                <div class="ug-card p-4 mb-4">
+                    <h5 class="mb-3">SmartSkill Nearby Workers</h5>
+                    <div class="row g-3" id="nearbyWorkersRow"></div>
+                </div>
+
+                <!-- Cooperative Votes -->
+                <div class="ug-card p-4">
+                    <h5 class="mb-3">Cooperative Voting</h5>
+                    <div id="votesContainer" class="d-grid gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Notifications, Pools, Settings -->
+            <div class="col-lg-4">
+                <div class="ug-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Notifications</h5>
+                        <button class="btn btn-link btn-sm p-0" onclick="markAllRead()">Mark all read</button>
+                    </div>
+                    <div id="notificationsList" class="d-grid gap-2 small"></div>
+                </div>
+
+                <div class="ug-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Community Pools</h5>
+                        <a href="community-pooling.html" class="small">All Pools</a>
+                    </div>
+                    <div id="customerPoolsList" class="d-grid gap-2 small"></div>
+                </div>
+
+                <div class="ug-card p-4">
+                    <h5 class="mb-3">Account Settings</h5>
+                    <form id="profileUpdateForm" class="d-grid gap-2">
+                        <input type="text" id="profName" class="form-control form-control-sm" placeholder="Full Name" required>
+                        <input type="text" id="profPhone" class="form-control form-control-sm" placeholder="Phone" required>
+                        <input type="text" id="profAddress" class="form-control form-control-sm" placeholder="Address" required>
+                        <input type="text" id="profCity" class="form-control form-control-sm" placeholder="City" required>
+                        <button type="submit" class="btn btn-ug-primary btn-sm mt-1">Save Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Review Modal -->
+    <div class="modal fade" id="reviewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">Rate & Review Service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="reviewForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="revBookingId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Rating</label>
+                            <select id="revRating" class="form-select">
+                                <option value="5">5 — Excellent</option>
+                                <option value="4">4 — Very Good</option>
+                                <option value="3">3 — Good</option>
+                                <option value="2">2 — Fair</option>
+                                <option value="1">1 — Poor</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Comment</label>
+                            <textarea id="revComment" class="form-control" rows="3" required placeholder="Share your experience..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="submit" class="btn btn-ug-primary">Submit Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="ug-footer-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        let currentUser = null;
+        let reviewModalInst = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            currentUser = authStorage.requireAuth(["customer"]);
+            if (!currentUser) return;
+            renderNavbar();
+            renderFooter();
+            reviewModalInst = new bootstrap.Modal(document.getElementById("reviewModal"));
+
+            document.getElementById("welcomeHeading").textContent = `Welcome, ${currentUser.full_name}!`;
+            document.getElementById("profileSub").textContent = `${currentUser.email} • ${currentUser.city || "Bengaluru"}`;
+
+            loadProfileForm();
+            loadCustomerDashboard();
+
+            document.getElementById("profileUpdateForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    const res = await apiRequest("/auth/profile", {
+                        method: "PUT",
+                        body: JSON.stringify({
+                            full_name: document.getElementById("profName").value.trim(),
+                            phone: document.getElementById("profPhone").value.trim(),
+                            address: document.getElementById("profAddress").value.trim(),
+                            city: document.getElementById("profCity").value.trim()
+                        })
+                    });
+                    authStorage.setSession(authStorage.getToken(), { ...currentUser, ...res.user });
+                    showToast("Profile updated successfully.");
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            });
+
+            document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    await apiRequest("/reviews", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            booking_id: Number(document.getElementById("revBookingId").value),
+                            rating: Number(document.getElementById("revRating").value),
+                            comment: document.getElementById("revComment").value.trim()
+                        })
+                    });
+                    reviewModalInst.hide();
+                    showToast("Review submitted!");
+                    loadCustomerDashboard();
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            });
+        });
+
+        async function loadProfileForm() {
+            try {
+                const res = await apiRequest("/auth/profile");
+                const u = res.user;
+                document.getElementById("profName").value = u.full_name || "";
+                document.getElementById("profPhone").value = u.phone || "";
+                document.getElementById("profAddress").value = u.address || "";
+                document.getElementById("profCity").value = u.city || "";
+            } catch {}
+        }
+
+        async function loadCustomerDashboard() {
+            try {
+                const [dash, notifRes, voteRes] = await Promise.all([
+                    apiRequest("/customer/dashboard"),
+                    apiRequest("/notifications"),
+                    apiRequest("/customer/votes")
+                ]);
+
+                const bookings = dash.bookings || [];
+                const activeCount = bookings.filter(b => ["Pending", "Accepted", "In Progress"].includes(b.status)).length;
+                const completedCount = bookings.filter(b => b.status === "Completed").length;
+                const joinedPools = (dash.pools || []).filter(p => p.is_member).length;
+
+                document.getElementById("kpiActive").textContent = activeCount;
+                document.getElementById("kpiCompleted").textContent = completedCount;
+                document.getElementById("kpiPools").textContent = joinedPools;
+                document.getElementById("kpiNotif").textContent = dash.unread_notifications ?? 0;
+
+                const tbody = document.getElementById("bookingsTableBody");
+                tbody.innerHTML = bookings.length ? bookings.map(b => {
+                    let actions = "";
+                    if (["Pending", "Accepted"].includes(b.status)) {
+                        actions += `<button class="btn btn-outline-danger btn-sm me-1" onclick="cancelBooking(${b.booking_id})">Cancel</button>`;
+                    }
+                    if (b.status === "Completed" && b.payment_status !== "completed") {
+                        actions += `<button class="btn btn-ug-primary btn-sm me-1" onclick="payBooking(${b.booking_id})">Pay FairPay</button>`;
+                    }
+                    if (b.status === "Completed" && !b.review_id) {
+                        actions += `<button class="btn btn-ug-ivory btn-sm" onclick="openReviewModal(${b.booking_id})">Review</button>`;
+                    }
+                    if (b.payment_status === "completed") {
+                        actions += `<span class="badge badge-ug-success ms-1">Paid</span>`;
+                    }
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtml(b.service_title)}</strong><div class="text-ug-muted">${escapeHtml(b.service_category)}</div></td>
+                            <td>${escapeHtml(b.worker_name)}</td>
+                            <td>${b.booking_date}</td>
+                            <td>${formatINR(b.final_amount || b.estimated_amount)}</td>
+                            <td>${statusBadge(b.status)}</td>
+                            <td>${actions || '<span class="text-ug-muted">—</span>'}</td>
+                        </tr>`;
+                }).join("") : `<tr><td colspan="6" class="text-center text-ug-muted py-4">No bookings yet. <a href="services.html">Book your first service</a>.</td></tr>`;
+
+                document.getElementById("nearbyWorkersRow").innerHTML = (dash.nearby_workers || []).map(w => `
+                    <div class="col-md-6">
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">${escapeHtml(w.full_name)}</div>
+                                <small class="text-ug-muted">${escapeHtml(w.service_categories)} &bull; ${w.distance_km} km</small>
+                            </div>
+                            <a href="worker-profile.html?id=${w.worker_id}" class="btn btn-ug-outline btn-sm">View</a>
+                        </div>
+                    </div>
+                `).join("");
+
+                document.getElementById("customerPoolsList").innerHTML = (dash.pools || []).map(p => `
+                    <div class="border rounded-3 p-2">
+                        <div class="fw-semibold">${escapeHtml(p.title)}</div>
+                        <div class="text-ug-muted">${p.current_participants}/${p.max_participants} households &bull; ${formatINR(p.estimated_shared_cost)}/home</div>
+                    </div>
+                `).join("") || `<span class="text-ug-muted">No open pools nearby.</span>`;
+
+                const notifs = notifRes.notifications || [];
+                document.getElementById("notificationsList").innerHTML = notifs.slice(0, 6).map(n => `
+                    <div class="border rounded-3 p-2 ${n.is_read ? 'opacity-75' : 'bg-light'}">
+                        <div class="fw-semibold">${escapeHtml(n.title)}</div>
+                        <div class="text-ug-muted">${escapeHtml(n.message)}</div>
+                    </div>
+                `).join("") || `<span class="text-ug-muted">No notifications.</span>`;
+
+                const votes = voteRes.votes || [];
+                document.getElementById("votesContainer").innerHTML = votes.map(v => `
+                    <div class="border rounded-3 p-3">
+                        <div class="fw-semibold mb-1">${escapeHtml(v.title)}</div>
+                        <p class="small text-ug-muted mb-2">${escapeHtml(v.description)}</p>
+                        <div class="d-grid gap-2">
+                            ${v.options.map(opt => `
+                                <button class="btn btn-sm ${v.user_voted_option_id === opt.option_id ? 'btn-ug-primary' : 'btn-ug-ivory'} text-start d-flex justify-content-between"
+                                    ${v.user_voted_option_id ? 'disabled' : ''} onclick="castVote(${v.vote_id}, ${opt.option_id})">
+                                    <span>${escapeHtml(opt.option_text)}</span>
+                                    <span class="fw-semibold">${opt.vote_count} votes</span>
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `).join("") || `<span class="text-ug-muted">No active cooperative votes.</span>`;
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function cancelBooking(id) {
+            try {
+                await apiRequest(`/bookings/${id}/status`, { method: "PUT", body: JSON.stringify({ status: "Cancelled" }) });
+                showToast("Booking cancelled.");
+                loadCustomerDashboard();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function payBooking(id) {
+            try {
+                const res = await apiRequest(`/earnings/pay/${id}`, { method: "POST", body: JSON.stringify({ payment_method: "UPI Sandbox" }) });
+                showToast(`FairPay settled! Worker received ${formatINR(res.payment.worker_net_amount)}.`);
+                loadCustomerDashboard();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        function openReviewModal(bookingId) {
+            document.getElementById("revBookingId").value = bookingId;
+            document.getElementById("revComment").value = "";
+            reviewModalInst.show();
+        }
+
+        async function markAllRead() {
+            await apiRequest("/notifications/read-all", { method: "PUT" });
+            loadCustomerDashboard();
+        }
+
+        async function castVote(voteId, optionId) {
+            try {
+                await apiRequest(`/customer/votes/${voteId}/cast`, { method: "POST", body: JSON.stringify({ option_id: optionId }) });
+                showToast("Vote recorded!");
+                loadCustomerDashboard();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+    </script>
+</body>
+</html>

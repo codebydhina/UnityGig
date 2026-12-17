@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UnityGig — Cooperative Gig Services Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <!-- Hero Section -->
+    <section class="ug-hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <span class="badge badge-ug-sage px-3 py-2 rounded-pill mb-3">
+                        <i class="bi bi-shield-check me-1"></i>Community-Owned Cooperative Platform
+                    </span>
+                    <h1 class="display-5 fw-bold mb-3">Local Services. Fair Opportunities. Stronger Communities.</h1>
+                    <p class="lead text-ug-muted mb-4">
+                        Connect with verified neighborhood professionals for plumbing, electrical, cleaning, and home care—powered by transparent FairPay pricing, SmartSkill matching, and Community Task Pooling.
+                    </p>
+
+                    <!-- Service Search Bar -->
+                    <form id="heroSearchForm" class="ug-search-bar mb-4">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-5">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-ug-muted"></i></span>
+                                    <input type="text" id="heroQuery" class="form-control border-0 shadow-none" placeholder="What service do you need?">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0"><i class="bi bi-geo-alt text-ug-muted"></i></span>
+                                    <select id="heroLocation" class="form-select border-0 shadow-none">
+                                        <option value="">All Neighborhoods</option>
+                                        <option value="Indiranagar">Indiranagar</option>
+                                        <option value="Koramangala">Koramangala</option>
+                                        <option value="Jayanagar">Jayanagar</option>
+                                        <option value="Whitefield">Whitefield</option>
+                                        <option value="HSR Layout">HSR Layout</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 d-grid">
+                                <button type="submit" class="btn btn-ug-primary">Find Services</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="services.html" class="btn btn-ug-primary px-4">Explore Marketplace</a>
+                        <a href="register.html?role=worker" class="btn btn-ug-outline px-4">Become a Worker</a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="ug-card p-3">
+                        <img src="assets/images/home-services.svg" alt="Verified local home services" class="img-fluid rounded-3 mb-3" style="height:290px;width:100%;object-fit:cover;">
+                        <div class="d-flex justify-content-between align-items-center px-2 pb-1">
+                            <div>
+                                <div class="fw-semibold">95% Direct to Workers</div>
+                                <small class="text-ug-muted">Transparent 5% cooperative fee</small>
+                            </div>
+                            <span class="badge badge-ug-success px-3 py-2 rounded-pill">FairPay Verified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Platform Statistics -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-3 text-center" id="platformStatsRow">
+                <div class="col-6 col-lg-3">
+                    <div class="ug-stat-card">
+                        <div class="ug-stat-value" id="statCustomers">--</div>
+                        <div class="small text-ug-muted">Community Customers</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="ug-stat-card">
+                        <div class="ug-stat-value" id="statWorkers">--</div>
+                        <div class="small text-ug-muted">Verified Professionals</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="ug-stat-card">
+                        <div class="ug-stat-value" id="statBookings">--</div>
+                        <div class="small text-ug-muted">Completed Services</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="ug-stat-card">
+                        <div class="ug-stat-value" id="statEarnings">--</div>
+                        <div class="small text-ug-muted">FairPay Worker Earnings</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Service Categories -->
+    <section class="py-5" id="services-section">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="mb-1">Popular Service Categories</h2>
+                    <p class="text-ug-muted mb-0">Trusted household and community maintenance by verified local specialists.</p>
+                </div>
+                <a href="services.html" class="btn btn-ug-outline btn-sm">View All</a>
+            </div>
+            <div class="row g-3" id="categoryGrid"></div>
+        </div>
+    </section>
+
+    <!-- How UnityGig Works -->
+    <section class="py-5 ug-promo-band" id="how-it-works">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2>How UnityGig Works</h2>
+                <p class="text-ug-muted">Three simple steps from request to fair cooperative settlement.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="ug-card p-4 h-100">
+                        <div class="ug-icon-pill mb-3"><i class="bi bi-cpu"></i></div>
+                        <h5>1. SmartSkill Matching</h5>
+                        <p class="text-ug-muted small mb-0">Tell us what you need. Our weighted matching engine ranks verified local workers by skill, proximity, availability, and ratings.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ug-card p-4 h-100">
+                        <div class="ug-icon-pill mb-3"><i class="bi bi-calendar-check"></i></div>
+                        <h5>2. Book or Join a Pool</h5>
+                        <p class="text-ug-muted small mb-0">Book a solo visit or join a neighborhood Community Task Pool to split travel costs and unlock shared savings.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ug-card p-4 h-100">
+                        <div class="ug-icon-pill mb-3"><i class="bi bi-cash-coin"></i></div>
+                        <h5>3. Transparent FairPay</h5>
+                        <p class="text-ug-muted small mb-0">Every rupee is accounted for. Workers keep 95% of the service fee while 5% sustains cooperative training and tools.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Service Workers -->
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="mb-1">Featured Service Workers</h2>
+                    <p class="text-ug-muted mb-0">ID-verified, skill-certified professionals in your neighborhood.</p>
+                </div>
+                <a href="services.html" class="btn btn-ug-outline btn-sm">Browse Workers</a>
+            </div>
+            <div class="row g-4" id="featuredWorkersGrid">
+                <div class="col-12 text-center py-4 text-ug-muted">Loading verified workers...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Task Pooling & FairPay Promos -->
+    <section class="py-5 ug-promo-band" id="community">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="ug-card p-4 h-100">
+                        <span class="badge badge-ug-sage mb-2">Community Task Pooling</span>
+                        <h3>Share Neighborhood Visits, Cut Costs Together</h3>
+                        <p class="text-ug-muted">
+                            When 3 to 5 households on the same street need plumbing, gardening, or deep cleaning, UnityGig groups them into a single Community Pool—reducing worker travel and lowering per-household cost.
+                        </p>
+                        <a href="community-pooling.html" class="btn btn-ug-primary">Explore Open Pools</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="ug-card p-4 h-100">
+                        <span class="badge badge-ug-success mb-2">FairPay Cooperative Model</span>
+                        <h3>Clear Breakdowns on Every Job</h3>
+                        <p class="text-ug-muted">
+                            On a ₹1,000 service, the cooperative fee is just ₹50 and ₹950 goes directly to the worker. No hidden surcharges, no algorithmic wage cuts.
+                        </p>
+                        <a href="earnings.html" class="btn btn-ug-outline">View FairPay Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits for Customers & Workers -->
+    <section class="py-5" id="about">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="ug-card p-4 h-100">
+                        <h4 class="mb-3"><i class="bi bi-house-heart text-success me-2"></i>For Customers</h4>
+                        <ul class="list-unstyled d-grid gap-2 text-ug-muted mb-0">
+                            <li><i class="bi bi-check2-circle text-success me-2"></i>Verified local workers with transparent hourly & base rates</li>
+                            <li><i class="bi bi-check2-circle text-success me-2"></i>Real-time booking status updates from Pending to Completed</li>
+                            <li><i class="bi bi-check2-circle text-success me-2"></i>Lower prices via Community Task Pooling with neighbors</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="ug-card p-4 h-100">
+                        <h4 class="mb-3"><i class="bi bi-tools text-success me-2"></i>For Service Workers</h4>
+                        <ul class="list-unstyled d-grid gap-2 text-ug-muted mb-0">
+                            <li><i class="bi bi-check2-circle text-success me-2"></i>Keep 95% of every payment with instant FairPay breakdowns</li>
+                            <li><i class="bi bi-check2-circle text-success me-2"></i>Free SkillUp training courses & digital certification badges</li>
+                            <li><i class="bi bi-check2-circle text-success me-2"></i>Democratic voice through Cooperative Voting proposals</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4">What Our Community Says</h2>
+            <div class="row g-4" id="testimonialsGrid">
+                <div class="col-12 text-center text-ug-muted">Loading community reviews...</div>
+            </div>
+        </div>
+    </section>
+
+    <div id="ug-footer-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        const CATEGORIES = [
+            { name: "Plumbing", icon: "bi-droplet" },
+            { name: "Electrical Services", icon: "bi-lightning-charge" },
+            { name: "Home Cleaning", icon: "bi-stars" },
+            { name: "Gardening", icon: "bi-flower1" },
+            { name: "Painting", icon: "bi-paint-bucket" },
+            { name: "Carpentry", icon: "bi-hammer" },
+            { name: "Appliance Repair", icon: "bi-gear" },
+            { name: "Household Maintenance", icon: "bi-house-gear" }
+        ];
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNavbar("home");
+            renderFooter();
+
+            document.getElementById("categoryGrid").innerHTML = CATEGORIES.map(c => `
+                <div class="col-6 col-md-3">
+                    <a href="services.html?category=${encodeURIComponent(c.name)}" class="ug-card ug-card-hover p-3 d-flex align-items-center gap-3 h-100">
+                        <div class="ug-icon-pill flex-shrink-0"><i class="bi ${c.icon}"></i></div>
+                        <div class="fw-semibold text-dark small">${escapeHtml(c.name)}</div>
+                    </a>
+                </div>
+            `).join("");
+
+            document.getElementById("heroSearchForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const q = document.getElementById("heroQuery").value.trim();
+                const loc = document.getElementById("heroLocation").value;
+                const params = new URLSearchParams();
+                if (q) params.set("search", q);
+                if (loc) params.set("location", loc);
+                window.location.href = `services.html?${params.toString()}`;
+            });
+
+            loadLandingData();
+        });
+
+        async function loadLandingData() {
+            try {
+                const [statsRes, workersRes, reviewsRes] = await Promise.all([
+                    apiRequest("/services/stats/public", { skipAuthRedirect: true }),
+                    apiRequest("/workers", { skipAuthRedirect: true }),
+                    apiRequest("/reviews/featured", { skipAuthRedirect: true })
+                ]);
+
+                const s = statsRes.stats || {};
+                document.getElementById("statCustomers").textContent = s.total_customers ?? 0;
+                document.getElementById("statWorkers").textContent = s.verified_workers ?? 0;
+                document.getElementById("statBookings").textContent = s.completed_bookings ?? 0;
+                document.getElementById("statEarnings").textContent = formatINR(s.total_worker_earnings || 0);
+
+                const workers = (workersRes.workers || []).slice(0, 4);
+                document.getElementById("featuredWorkersGrid").innerHTML = workers.length
+                    ? workers.map(w => `
+                        <div class="col-md-6 col-lg-3">
+                            <div class="ug-card ug-card-hover p-3 h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <img src="${escapeHtml(w.profile_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200')}" alt="${escapeHtml(w.full_name)}" class="ug-avatar">
+                                    <div>
+                                        <h6 class="mb-0">${escapeHtml(w.full_name)}</h6>
+                                        <small class="text-ug-muted">${escapeHtml(w.service_location)}</small>
+                                    </div>
+                                </div>
+                                <div class="small text-ug-muted mb-2">${escapeHtml(w.service_categories)}</div>
+                                <div class="d-flex justify-content-between align-items-center small mb-3">
+                                    <span><i class="bi bi-star-fill text-warning me-1"></i>${Number(w.rating_avg || 0).toFixed(1)} (${w.total_reviews})</span>
+                                    <span class="fw-semibold">${formatINR(w.hourly_rate)}/hr</span>
+                                </div>
+                                <a href="worker-profile.html?id=${w.worker_id}" class="btn btn-ug-outline btn-sm mt-auto">View Profile</a>
+                            </div>
+                        </div>
+                    `).join("")
+                    : `<div class="col-12 text-center text-ug-muted">No verified workers found yet.</div>`;
+
+                const reviews = (reviewsRes.reviews || []).slice(0, 3);
+                document.getElementById("testimonialsGrid").innerHTML = reviews.length
+                    ? reviews.map(r => `
+                        <div class="col-md-4">
+                            <div class="ug-card p-4 h-100">
+                                <div class="text-warning mb-2">${'<i class="bi bi-star-fill me-1"></i>'.repeat(r.rating)}</div>
+                                <p class="small text-ug-muted mb-3">"${escapeHtml(r.comment)}"</p>
+                                <div class="fw-semibold small">${escapeHtml(r.customer_name)}</div>
+                                <div class="small text-ug-muted">${escapeHtml(r.category)} &bull; ${escapeHtml(r.city)}</div>
+                            </div>
+                        </div>
+                    `).join("")
+                    : `<div class="col-12 text-center text-ug-muted">Reviews will appear here as jobs complete.</div>`;
+            } catch (err) {
+                console.warn("Landing data load warning:", err.message);
+            }
+        }
+    </script>
+</body>
+</html>

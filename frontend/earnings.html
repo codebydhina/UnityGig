@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FairPay Dashboard — UnityGig</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <section class="ug-promo-band py-4">
+        <div class="container">
+            <h2 class="mb-1">FairPay — Transparent Cooperative Earnings</h2>
+            <p class="text-ug-muted mb-0">Every service charge, platform fee, and net worker payout is visible in real time.</p>
+        </div>
+    </section>
+
+    <main class="container py-5">
+        <!-- Illustrative FairPay Split -->
+        <div class="ug-card p-4 mb-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-5">
+                    <span class="badge badge-ug-success mb-2">Current Cooperative Rate</span>
+                    <h4 class="mb-1" id="fairpayRateText">5.00% Platform Fee &bull; 95.00% Worker Net</h4>
+                    <p class="small text-ug-muted mb-0">Example on a ₹1,000 service charge — transparent with zero hidden deductions.</p>
+                </div>
+                <div class="col-md-7">
+                    <div class="row g-2 text-center">
+                        <div class="col-4">
+                            <div class="ug-promo-band rounded-3 p-3">
+                                <small class="text-ug-muted d-block">Service Charge</small>
+                                <strong class="fs-5">₹1,000.00</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="ug-promo-band rounded-3 p-3">
+                                <small class="text-ug-muted d-block">Platform Fee</small>
+                                <strong class="fs-5" id="exFee">₹50.00</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="ug-promo-band rounded-3 p-3">
+                                <small class="text-ug-muted d-block">Worker Earnings</small>
+                                <strong class="fs-5 text-success" id="exNet">₹950.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role-based Earnings KPIs -->
+        <div id="authNotice" class="alert alert-light border d-none mb-4 small">
+            <i class="bi bi-info-circle me-1"></i> <a href="login.html" class="fw-semibold">Sign in</a> as a Worker, Customer, or Admin to view your live FairPay ledger and payout history.
+        </div>
+
+        <div class="row g-3 mb-4" id="earningsKpis">
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="fpTotalNet">₹0.00</div>
+                    <div class="small text-ug-muted">Total Net Earnings</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="fpWeekly">₹0.00</div>
+                    <div class="small text-ug-muted">Weekly Earnings</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="fpMonthly">₹0.00</div>
+                    <div class="small text-ug-muted">Monthly Earnings</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="ug-stat-card">
+                    <div class="ug-stat-value" id="fpFees">₹0.00</div>
+                    <div class="small text-ug-muted">Cooperative Fees</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="ug-card p-4">
+                    <h5 class="mb-3">Payment & Payout History</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle small">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Txn Ref</th>
+                                    <th>Gross</th>
+                                    <th>Platform Fee</th>
+                                    <th>Worker Net</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fairpayHistoryBody">
+                                <tr><td colspan="6" class="text-center text-ug-muted py-4">Sign in to load payment history.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="ug-card p-4">
+                    <h5 class="mb-3">FairPay Split Visualization</h5>
+                    <canvas id="fairpaySplitChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="ug-footer-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        let splitChart = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNavbar("earnings");
+            renderFooter();
+
+            const user = authStorage.getUser();
+            if (!user) {
+                document.getElementById("authNotice").classList.remove("d-none");
+                renderSplitChart(950, 50);
+                return;
+            }
+
+            try {
+                const res = await apiRequest("/earnings");
+                const rate = Number(res.commission_rate || 5);
+                const ex = res.example_breakdown || { platform_fee: 50, worker_net_amount: 950 };
+                document.getElementById("fairpayRateText").textContent = `${rate.toFixed(2)}% Platform Fee • ${(100 - rate).toFixed(2)}% Worker Net`;
+                document.getElementById("exFee").textContent = formatINR(ex.platform_fee);
+                document.getElementById("exNet").textContent = formatINR(ex.worker_net_amount);
+
+                const s = res.summary || {};
+                const history = res.history || res.payments || [];
+
+                document.getElementById("fpTotalNet").textContent = formatINR(s.total_net || 0);
+                document.getElementById("fpWeekly").textContent = formatINR(s.weekly_net || s.total_net || 0);
+                document.getElementById("fpMonthly").textContent = formatINR(s.monthly_net || s.total_net || 0);
+                document.getElementById("fpFees").textContent = formatINR(s.total_fees || 0);
+
+                const tbody = document.getElementById("fairpayHistoryBody");
+                tbody.innerHTML = history.length ? history.map(h => `
+                    <tr>
+                        <td>${escapeHtml(h.service_title || "Service")}</td>
+                        <td><code>${escapeHtml(h.transaction_ref)}</code></td>
+                        <td>${formatINR(h.gross_amount || h.amount)}</td>
+                        <td>${formatINR(h.platform_fee)}</td>
+                        <td class="fw-semibold text-success">${formatINR(h.net_amount || h.worker_net_amount)}</td>
+                        <td>${statusBadge(h.payout_status || h.payment_status)}</td>
+                    </tr>
+                `).join("") : `<tr><td colspan="6" class="text-center text-ug-muted py-4">No completed transactions yet.</td></tr>`;
+
+                const netVal = Number(s.total_net || 950);
+                const feeVal = Number(s.total_fees || 50);
+                renderSplitChart(netVal || 950, feeVal || 50);
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        });
+
+        function renderSplitChart(net, fee) {
+            const ctx = document.getElementById("fairpaySplitChart");
+            if (splitChart) splitChart.destroy();
+            splitChart = new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                    labels: ["Worker Net Earnings", "Cooperative Platform Fee"],
+                    datasets: [{
+                        data: [net, fee],
+                        backgroundColor: ["#789575", "#E5E8CE"],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+            });
+        }
+    </script>
+</body>
+</html>

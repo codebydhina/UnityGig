@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — UnityGig</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <main class="container py-4">
+        <div class="ug-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h3 class="mb-1">Cooperative Admin Control Center</h3>
+                <p class="text-ug-muted small mb-0">Manage worker verifications, services, pools, FairPay commission, complaints, and governance.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="small fw-medium">FairPay Fee %:</label>
+                <input type="number" id="commissionInput" class="form-control form-control-sm" style="width:85px;" step="0.5" min="0" max="30">
+                <button class="btn btn-ug-primary btn-sm" onclick="saveCommission()">Update</button>
+            </div>
+        </div>
+
+        <!-- 8 KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mCustomers">0</div><div class="small text-ug-muted">Total Customers</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mWorkers">0</div><div class="small text-ug-muted">Total Workers (<span id="mVerified">0</span> verified)</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mPendingVer">0</div><div class="small text-ug-muted">Pending Verifications</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mBookings">0</div><div class="small text-ug-muted">Active / Completed Bookings</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mTxns">0</div><div class="small text-ug-muted">Total Transactions</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mEarnings">₹0</div><div class="small text-ug-muted">Platform Earnings</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mPools">0</div><div class="small text-ug-muted">Active Pools</div></div></div>
+            <div class="col-6 col-lg-3"><div class="ug-stat-card"><div class="ug-stat-value" id="mComplaints">0</div><div class="small text-ug-muted">Open Complaints</div></div></div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-pills mb-3 gap-2" id="adminTabs">
+            <li class="nav-item"><button class="btn btn-ug-primary btn-sm" onclick="switchTab('workers', this)">Workers & Verification</button></li>
+            <li class="nav-item"><button class="btn btn-ug-outline btn-sm" onclick="switchTab('users', this)">Users</button></li>
+            <li class="nav-item"><button class="btn btn-ug-outline btn-sm" onclick="switchTab('services', this)">Services</button></li>
+            <li class="nav-item"><button class="btn btn-ug-outline btn-sm" onclick="switchTab('bookings', this)">Bookings</button></li>
+            <li class="nav-item"><button class="btn btn-ug-outline btn-sm" onclick="switchTab('complaints', this)">Complaints</button></li>
+            <li class="nav-item"><button class="btn btn-ug-outline btn-sm" onclick="switchTab('training', this)">Training & Votes</button></li>
+            <li class="nav-item"><button class="btn btn-ug-outline btn-sm" onclick="switchTab('analytics', this)">Analytics</button></li>
+        </ul>
+
+        <!-- Tab Panels -->
+        <div id="tab-workers" class="ug-card p-4 admin-panel">
+            <h5 class="mb-3">Worker Verification & Management</h5>
+            <div class="table-responsive">
+                <table class="table align-middle small">
+                    <thead><tr><th>Name</th><th>Categories</th><th>Location</th><th>Doc</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="adminWorkersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-users" class="ug-card p-4 admin-panel d-none">
+            <h5 class="mb-3">User Management</h5>
+            <div class="table-responsive">
+                <table class="table align-middle small">
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>City</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="adminUsersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-services" class="ug-card p-4 admin-panel d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Service Catalog Management</h5>
+            </div>
+            <form id="addServiceForm" class="row g-2 mb-4">
+                <div class="col-md-3"><input type="text" id="nsTitle" class="form-control form-control-sm" placeholder="Service Title" required></div>
+                <div class="col-md-2">
+                    <select id="nsCat" class="form-select form-select-sm">
+                        <option>Plumbing</option><option>Electrical Services</option><option>Home Cleaning</option>
+                        <option>Gardening</option><option>Painting</option><option>Carpentry</option>
+                        <option>Appliance Repair</option><option>Household Maintenance</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><input type="number" id="nsPrice" class="form-control form-control-sm" placeholder="Base Price (₹)" required></div>
+                <div class="col-md-3"><input type="text" id="nsDesc" class="form-control form-control-sm" placeholder="Short description" required></div>
+                <div class="col-md-2 d-grid"><button type="submit" class="btn btn-ug-primary btn-sm">Add Service</button></div>
+            </form>
+            <div class="table-responsive">
+                <table class="table align-middle small">
+                    <thead><tr><th>Title</th><th>Category</th><th>Base Price</th><th>Duration</th><th>Action</th></tr></thead>
+                    <tbody id="adminServicesBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-bookings" class="ug-card p-4 admin-panel d-none">
+            <h5 class="mb-3">All Platform Bookings</h5>
+            <div class="table-responsive">
+                <table class="table align-middle small">
+                    <thead><tr><th>ID</th><th>Service</th><th>Customer</th><th>Worker</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody id="adminBookingsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-complaints" class="ug-card p-4 admin-panel d-none">
+            <h5 class="mb-3">Complaints & Support</h5>
+            <div class="table-responsive">
+                <table class="table align-middle small">
+                    <thead><tr><th>User</th><th>Subject</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="adminComplaintsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-training" class="ug-card p-4 admin-panel d-none">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6>Add SkillUp Training Course</h6>
+                    <form id="addCourseForm" class="d-grid gap-2">
+                        <input type="text" id="ncTitle" class="form-control form-control-sm" placeholder="Course Title" required>
+                        <input type="text" id="ncCat" class="form-control form-control-sm" placeholder="Category (e.g. Plumbing)" required>
+                        <input type="text" id="ncBadge" class="form-control form-control-sm" placeholder="Badge Name" required>
+                        <textarea id="ncDesc" class="form-control form-control-sm" rows="2" placeholder="Description" required></textarea>
+                        <button type="submit" class="btn btn-ug-primary btn-sm">Create Course</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <h6>Launch Cooperative Vote</h6>
+                    <form id="addVoteForm" class="d-grid gap-2">
+                        <input type="text" id="nvTitle" class="form-control form-control-sm" placeholder="Proposal Title" required>
+                        <textarea id="nvDesc" class="form-control form-control-sm" rows="2" placeholder="Proposal Description" required></textarea>
+                        <input type="text" id="nvOpts" class="form-control form-control-sm" placeholder="Options (comma-separated)" required>
+                        <button type="submit" class="btn btn-ug-primary btn-sm">Create Vote</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-analytics" class="ug-card p-4 admin-panel d-none">
+            <h5 class="mb-3">Service Category Demand</h5>
+            <canvas id="adminCategoryChart" height="110"></canvas>
+        </div>
+    </main>
+
+    <div id="ug-footer-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        let catChart = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = authStorage.requireAuth(["admin"]);
+            if (!user) return;
+            renderNavbar();
+            renderFooter();
+            loadAdminAll();
+
+            document.getElementById("addServiceForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    await apiRequest("/services", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            title: document.getElementById("nsTitle").value.trim(),
+                            category: document.getElementById("nsCat").value,
+                            base_price: Number(document.getElementById("nsPrice").value),
+                            description: document.getElementById("nsDesc").value.trim()
+                        })
+                    });
+                    e.target.reset();
+                    showToast("Service added.");
+                    loadAdminAll();
+                } catch (err) { showToast(err.message, "error"); }
+            });
+
+            document.getElementById("addCourseForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    await apiRequest("/training/courses", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            title: document.getElementById("ncTitle").value.trim(),
+                            category: document.getElementById("ncCat").value.trim(),
+                            badge_name: document.getElementById("ncBadge").value.trim(),
+                            description: document.getElementById("ncDesc").value.trim()
+                        })
+                    });
+                    e.target.reset();
+                    showToast("Training course created.");
+                } catch (err) { showToast(err.message, "error"); }
+            });
+
+            document.getElementById("addVoteForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    await apiRequest("/admin/votes", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            title: document.getElementById("nvTitle").value.trim(),
+                            description: document.getElementById("nvDesc").value.trim(),
+                            options: document.getElementById("nvOpts").value.split(",").map(s => s.trim()).filter(Boolean)
+                        })
+                    });
+                    e.target.reset();
+                    showToast("Cooperative vote launched.");
+                } catch (err) { showToast(err.message, "error"); }
+            });
+        });
+
+        function switchTab(name, btn) {
+            document.querySelectorAll(".admin-panel").forEach(p => p.classList.add("d-none"));
+            document.getElementById(`tab-${name}`).classList.remove("d-none");
+            document.querySelectorAll("#adminTabs button").forEach(b => {
+                b.className = "btn btn-ug-outline btn-sm";
+            });
+            btn.className = "btn btn-ug-primary btn-sm";
+        }
+
+        async function loadAdminAll() {
+            try {
+                const [dash, usersRes, workersRes, svcsRes, bookingsRes, compRes] = await Promise.all([
+                    apiRequest("/admin/dashboard"),
+                    apiRequest("/admin/users"),
+                    apiRequest("/admin/workers"),
+                    apiRequest("/services"),
+                    apiRequest("/admin/bookings"),
+                    apiRequest("/admin/complaints")
+                ]);
+
+                const m = dash.metrics || {};
+                document.getElementById("mCustomers").textContent = m.total_customers ?? 0;
+                document.getElementById("mWorkers").textContent = m.total_workers ?? 0;
+                document.getElementById("mVerified").textContent = m.verified_workers ?? 0;
+                document.getElementById("mPendingVer").textContent = m.pending_verifications ?? 0;
+                document.getElementById("mBookings").textContent = `${m.active_bookings ?? 0} / ${m.completed_bookings ?? 0}`;
+                document.getElementById("mTxns").textContent = m.total_transactions ?? 0;
+                document.getElementById("mEarnings").textContent = formatINR(m.platform_earnings || 0);
+                document.getElementById("mPools").textContent = m.active_pools ?? 0;
+                document.getElementById("mComplaints").textContent = m.open_complaints ?? 0;
+                document.getElementById("commissionInput").value = dash.commission_rate ?? 5;
+
+                document.getElementById("adminWorkersBody").innerHTML = (workersRes.workers || []).map(w => `
+                    <tr>
+                        <td><strong>${escapeHtml(w.full_name)}</strong><div class="text-ug-muted">${escapeHtml(w.email)}</div></td>
+                        <td>${escapeHtml(w.service_categories)}</td>
+                        <td>${escapeHtml(w.service_location)}</td>
+                        <td><code>${escapeHtml(w.verification_document || "N/A")}</code></td>
+                        <td>${statusBadge(w.verification_status)}</td>
+                        <td>
+                            <button class="btn btn-ug-primary btn-sm me-1" onclick="verifyWorker(${w.worker_id}, 'verified')">Approve</button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="verifyWorker(${w.worker_id}, 'rejected')">Reject</button>
+                        </td>
+                    </tr>
+                `).join("");
+
+                document.getElementById("adminUsersBody").innerHTML = (usersRes.users || []).map(u => `
+                    <tr>
+                        <td>${escapeHtml(u.full_name)}</td>
+                        <td>${escapeHtml(u.email)}</td>
+                        <td><span class="badge badge-ug-sage">${escapeHtml(u.role)}</span></td>
+                        <td>${escapeHtml(u.city)}</td>
+                        <td>${u.is_active ? statusBadge("active") : statusBadge("offline")}</td>
+                        <td><button class="btn btn-ug-outline btn-sm" onclick="toggleUser(${u.user_id})">${u.is_active ? 'Deactivate' : 'Activate'}</button></td>
+                    </tr>
+                `).join("");
+
+                document.getElementById("adminServicesBody").innerHTML = (svcsRes.services || []).map(s => `
+                    <tr>
+                        <td>${escapeHtml(s.title)}</td>
+                        <td>${escapeHtml(s.category)}</td>
+                        <td>${formatINR(s.base_price)}</td>
+                        <td>${s.estimated_duration_mins} mins</td>
+                        <td><button class="btn btn-outline-danger btn-sm" onclick="deactivateService(${s.service_id})">Deactivate</button></td>
+                    </tr>
+                `).join("");
+
+                document.getElementById("adminBookingsBody").innerHTML = (bookingsRes.bookings || []).map(b => `
+                    <tr>
+                        <td>#${b.booking_id}</td>
+                        <td>${escapeHtml(b.service_title)}</td>
+                        <td>${escapeHtml(b.customer_name)}</td>
+                        <td>${escapeHtml(b.worker_name)}</td>
+                        <td>${b.booking_date}</td>
+                        <td>${formatINR(b.final_amount || b.estimated_amount)}</td>
+                        <td>${statusBadge(b.status)}</td>
+                    </tr>
+                `).join("");
+
+                document.getElementById("adminComplaintsBody").innerHTML = (compRes.complaints || []).map(c => `
+                    <tr>
+                        <td>${escapeHtml(c.user_name)}</td>
+                        <td>${escapeHtml(c.subject)}</td>
+                        <td>${escapeHtml(c.description)}</td>
+                        <td>${statusBadge(c.status)}</td>
+                        <td><button class="btn btn-ug-primary btn-sm" onclick="resolveComplaint(${c.complaint_id})">Resolve</button></td>
+                    </tr>
+                `).join("") || `<tr><td colspan="5" class="text-center text-ug-muted">No complaints.</td></tr>`;
+
+                renderAdminChart(dash.category_breakdown || []);
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function verifyWorker(id, status) {
+            await apiRequest(`/admin/workers/${id}/verify`, { method: "PUT", body: JSON.stringify({ verification_status: status }) });
+            showToast(`Worker ${status}.`);
+            loadAdminAll();
+        }
+
+        async function toggleUser(id) {
+            try {
+                await apiRequest(`/admin/users/${id}/toggle-active`, { method: "PUT" });
+                showToast("User status updated.");
+                loadAdminAll();
+            } catch (err) { showToast(err.message, "error"); }
+        }
+
+        async function deactivateService(id) {
+            await apiRequest(`/services/${id}`, { method: "DELETE" });
+            showToast("Service deactivated.");
+            loadAdminAll();
+        }
+
+        async function resolveComplaint(id) {
+            await apiRequest(`/admin/complaints/${id}`, { method: "PUT", body: JSON.stringify({ status: "resolved", admin_notes: "Resolved by admin" }) });
+            showToast("Complaint resolved.");
+            loadAdminAll();
+        }
+
+        async function saveCommission() {
+            try {
+                const rate = Number(document.getElementById("commissionInput").value);
+                const res = await apiRequest("/admin/settings/commission", { method: "PUT", body: JSON.stringify({ commission_rate: rate }) });
+                showToast(res.message);
+            } catch (err) { showToast(err.message, "error"); }
+        }
+
+        function renderAdminChart(rows) {
+            const ctx = document.getElementById("adminCategoryChart");
+            if (catChart) catChart.destroy();
+            catChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: rows.map(r => r.category),
+                    datasets: [{
+                        label: "Bookings",
+                        data: rows.map(r => r.booking_count),
+                        backgroundColor: "#789575",
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+    </script>
+</body>
+</html>

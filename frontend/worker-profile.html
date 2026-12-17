@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Profile — UnityGig</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <main class="container py-5" id="profileContainer">
+        <div class="text-center py-5 text-ug-muted">Loading worker profile...</div>
+    </main>
+
+    <div id="ug-footer-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNavbar("services");
+            renderFooter();
+
+            const params = new URLSearchParams(window.location.search);
+            const workerId = params.get("id");
+            if (!workerId) {
+                document.getElementById("profileContainer").innerHTML = `<div class="alert alert-warning">No worker selected. <a href="services.html">Browse workers</a></div>`;
+                return;
+            }
+
+            try {
+                const res = await apiRequest(`/workers/${workerId}`, { skipAuthRedirect: true });
+                const w = res.worker;
+                const reviews = res.reviews || [];
+
+                document.getElementById("profileContainer").innerHTML = `
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <div class="ug-card p-4 text-center">
+                                <img src="${escapeHtml(w.profile_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300')}" class="ug-avatar-lg mb-3" alt="${escapeHtml(w.full_name)}">
+                                <h4 class="mb-1">${escapeHtml(w.full_name)}</h4>
+                                <p class="text-ug-muted small mb-2">${escapeHtml(w.service_location)}</p>
+                                <div class="d-flex justify-content-center gap-2 mb-3">
+                                    ${statusBadge(w.verification_status)}
+                                    ${statusBadge(w.availability_status)}
+                                </div>
+                                <div class="ug-promo-band rounded-3 p-3 mb-3">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <div class="fw-bold">${Number(w.rating_avg || 0).toFixed(1)} <i class="bi bi-star-fill text-warning small"></i></div>
+                                            <small class="text-ug-muted">Rating</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="fw-bold">${w.completed_jobs}</div>
+                                            <small class="text-ug-muted">Jobs</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="fw-bold">${w.experience_years}y</div>
+                                            <small class="text-ug-muted">Exp</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="fw-bold fs-5 mb-3">${formatINR(w.hourly_rate)} / hour</div>
+                                <a href="booking.html?worker_id=${w.worker_id}" class="btn btn-ug-primary w-100">Book This Worker</a>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="ug-card p-4 mb-4">
+                                <h5>About & Service Categories</h5>
+                                <p class="text-ug-muted">${escapeHtml(w.bio || "Verified UnityGig cooperative specialist.")}</p>
+                                <div class="mb-3"><strong>Categories:</strong> ${escapeHtml(w.service_categories)}</div>
+                                <h6>Verified Skills</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    ${(w.skills || []).map(s => `<span class="badge badge-ug-sage px-3 py-2">${escapeHtml(s.skill_name)} (${escapeHtml(s.proficiency_level)})</span>`).join("") || '<span class="text-ug-muted small">No skills listed</span>'}
+                                </div>
+                            </div>
+
+                            <div class="ug-card p-4">
+                                <h5 class="mb-3">Customer Reviews (${reviews.length})</h5>
+                                ${reviews.length ? reviews.map(r => `
+                                    <div class="border-bottom pb-3 mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <strong>${escapeHtml(r.customer_name)}</strong>
+                                            <span class="text-warning">${'<i class="bi bi-star-fill"></i> '.repeat(r.rating)}</span>
+                                        </div>
+                                        <p class="small text-ug-muted mb-1">${escapeHtml(r.comment || "")}</p>
+                                        <small class="text-ug-muted">${new Date(r.created_at).toLocaleDateString()}</small>
+                                    </div>
+                                `).join("") : `<div class="ug-empty-state">No reviews yet for this worker.</div>`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                document.getElementById("profileContainer").innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

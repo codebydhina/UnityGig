@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Task Pooling — UnityGig</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <section class="ug-promo-band py-4">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="mb-1">Community Task Pooling</h2>
+                <p class="text-ug-muted mb-0">Group nearby household requests to lower travel overhead and share service costs transparently.</p>
+            </div>
+            <button class="btn btn-ug-primary" data-bs-toggle="modal" data-bs-target="#createPoolModal">
+                <i class="bi bi-plus-circle me-1"></i>Create Community Pool
+            </button>
+        </div>
+    </section>
+
+    <main class="container py-5">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="row g-3" id="poolsGrid">
+                    <div class="col-12 text-center py-4 text-ug-muted">Loading community pools...</div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="ug-card p-3">
+                    <h6 class="mb-2"><i class="bi bi-geo-alt text-success me-1"></i>Neighborhood Pool Map</h6>
+                    <div id="poolMap" style="height: 360px; border-radius: 10px;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Pool Modal -->
+    <div class="modal fade" id="createPoolModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">Create Community Service Pool</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="createPoolForm">
+                    <div class="modal-body d-grid gap-3">
+                        <input type="text" id="cpTitle" class="form-control" placeholder="Pool Title (e.g. Indiranagar Plumbing Pool)" required>
+                        <select id="cpService" class="form-select" required></select>
+                        <input type="text" id="cpLocality" class="form-control" placeholder="Locality (e.g. Indiranagar)" required>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small">Target Date</label>
+                                <input type="date" id="cpDate" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small">Base Total Cost (₹)</label>
+                                <input type="number" id="cpCost" class="form-control" min="300" value="2400" required>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small">Min Households</label>
+                                <input type="number" id="cpMin" class="form-control" min="2" value="3" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small">Max Households</label>
+                                <input type="number" id="cpMax" class="form-control" min="2" value="5" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="submit" class="btn btn-ug-primary w-100">Launch Pool</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="ug-footer-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        let poolMap = null;
+        let markersLayer = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNavbar("pooling");
+            renderFooter();
+
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("cpDate").min = today;
+            document.getElementById("cpDate").value = today;
+
+            initMap();
+            loadServiceOptions();
+            loadPools();
+
+            document.getElementById("createPoolForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const user = authStorage.requireAuth(["customer", "admin"]);
+                if (!user) return;
+                try {
+                    await apiRequest("/pools", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            title: document.getElementById("cpTitle").value.trim(),
+                            service_id: Number(document.getElementById("cpService").value),
+                            locality: document.getElementById("cpLocality").value.trim(),
+                            target_date: document.getElementById("cpDate").value,
+                            base_total_cost: Number(document.getElementById("cpCost").value),
+                            min_participants: Number(document.getElementById("cpMin").value),
+                            max_participants: Number(document.getElementById("cpMax").value),
+                            address: user.address || document.getElementById("cpLocality").value.trim()
+                        })
+                    });
+                    bootstrap.Modal.getInstance(document.getElementById("createPoolModal")).hide();
+                    showToast("Community pool created!");
+                    loadPools();
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
+            });
+        });
+
+        function initMap() {
+            poolMap = L.map("poolMap").setView([12.9716, 77.6100], 12);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(poolMap);
+            markersLayer = L.layerGroup().addTo(poolMap);
+        }
+
+        async function loadServiceOptions() {
+            try {
+                const res = await apiRequest("/services", { skipAuthRedirect: true });
+                document.getElementById("cpService").innerHTML = (res.services || [])
+                    .map(s => `<option value="${s.service_id}">${escapeHtml(s.title)} (${escapeHtml(s.category)})</option>`)
+                    .join("");
+            } catch {}
+        }
+
+        async function loadPools() {
+            try {
+                const res = await apiRequest("/pools", { skipAuthRedirect: true });
+                const pools = res.pools || [];
+                const grid = document.getElementById("poolsGrid");
+
+                if (!pools.length) {
+                    grid.innerHTML = `<div class="col-12 ug-empty-state">No community pools yet. Create the first one in your neighborhood!</div>`;
+                    return;
+                }
+
+                markersLayer.clearLayers();
+                grid.innerHTML = pools.map(p => {
+                    if (p.latitude && p.longitude) {
+                        L.marker([Number(p.latitude), Number(p.longitude)])
+                            .bindPopup(`<strong>${escapeHtml(p.title)}</strong><br>${p.current_participants}/${p.max_participants} households<br>${formatINR(p.estimated_shared_cost)}/home`)
+                            .addTo(markersLayer);
+                    }
+
+                    const canFinalize = p.status === "open" && p.current_participants >= p.min_participants;
+                    return `
+                        <div class="col-md-6">
+                            <div class="ug-card p-4 h-100 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge badge-ug-sage">${escapeHtml(p.category)}</span>
+                                    ${statusBadge(p.status)}
+                                </div>
+                                <h5 class="mb-1">${escapeHtml(p.title)}</h5>
+                                <div class="small text-ug-muted mb-3">
+                                    <i class="bi bi-geo-alt me-1"></i>${escapeHtml(p.locality)}, ${escapeHtml(p.city)} &bull; Target: ${p.target_date}
+                                </div>
+
+                                <div class="mb-2 d-flex justify-content-between small">
+                                    <span><strong>${p.current_participants}</strong> of ${p.max_participants} households</span>
+                                    <span class="text-ug-muted">${p.remaining_slots} slots left (min ${p.min_participants})</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width:${p.progress_pct}%"></div>
+                                </div>
+
+                                <div class="ug-promo-band rounded-3 p-2 mb-3 d-flex justify-content-between small">
+                                    <span>Shared Cost / Home:</span>
+                                    <strong class="text-dark">${formatINR(p.estimated_shared_cost)}</strong>
+                                </div>
+
+                                <div class="d-flex gap-2 mt-auto">
+                                    ${p.status === "open" && !p.is_member ? `<button class="btn btn-ug-primary btn-sm flex-grow-1" onclick="joinPool(${p.pool_id})">Join Pool</button>` : ""}
+                                    ${p.status === "open" && p.is_member ? `<button class="btn btn-outline-danger btn-sm flex-grow-1" onclick="leavePool(${p.pool_id})">Leave Pool</button>` : ""}
+                                    ${canFinalize ? `<button class="btn btn-ug-ivory btn-sm" onclick="finalizePool(${p.pool_id})">Finalize</button>` : ""}
+                                </div>
+                            </div>
+                        </div>`;
+                }).join("");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function joinPool(poolId) {
+            const user = authStorage.requireAuth(["customer"]);
+            if (!user) return;
+            try {
+                await apiRequest(`/pools/${poolId}/join`, {
+                    method: "POST",
+                    body: JSON.stringify({ address: user.address || "Neighborhood Address" })
+                });
+                showToast("Joined community pool!");
+                loadPools();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function leavePool(poolId) {
+            try {
+                await apiRequest(`/pools/${poolId}/leave`, { method: "POST" });
+                showToast("Left community pool.");
+                loadPools();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function finalizePool(poolId) {
+            const user = authStorage.requireAuth();
+            if (!user) return;
+            try {
+                await apiRequest(`/pools/${poolId}/finalize`, { method: "POST" });
+                showToast("Community pool finalized!");
+                loadPools();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+    </script>
+</body>
+</html>

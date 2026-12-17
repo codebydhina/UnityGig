@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title description">
+  <title id="title">Verified local home services</title>
+  <desc id="description">A service professional cleaning a welcoming home.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8efdf"/>
+      <stop offset="1" stop-color="#d7e3d2"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#789575"/>
+      <stop offset="1" stop-color="#344638"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" rx="28" fill="url(#background)"/>
+  <circle cx="675" cy="88" r="52" fill="#f7f5ed" opacity=".75"/>
+  <circle cx="92" cy="390" r="78" fill="#f7f5ed" opacity=".55"/>
+  <path d="M92 277 274 127l182 150v166H92Z" fill="#f7f5ed"/>
+  <path d="m56 285 218-184 218 184-30 35-188-158L86 320Z" fill="#344638"/>
+  <rect x="213" y="279" width="85" height="164" rx="8" fill="#b9cbb5"/>
+  <rect x="118" y="292" width="67" height="72" rx="7" fill="#91ad8f"/>
+  <rect x="325" y="292" width="67" height="72" rx="7" fill="#91ad8f"/>
+  <path d="M115 328h73M151 292v72M322 328h73M358 292v72" stroke="#f7f5ed" stroke-width="7"/>
+  <circle cx="558" cy="175" r="52" fill="#c48662"/>
+  <path d="M506 167c8-51 92-72 108-13-25-16-66-10-108 13Z" fill="#344638"/>
+  <path d="M493 212c29-35 103-36 131 0l44 226H452Z" fill="url(#shirt)"/>
+  <path d="M493 226c28 45 93 52 130 0l16 53c-50 42-111 42-161 0Z" fill="#f7f5ed"/>
+  <path d="m471 298-96 94 31 31 112-89ZM641 298l90 98-34 28-108-91Z" fill="#c48662"/>
+  <rect x="361" y="376" width="185" height="25" rx="12" fill="#344638"/>
+  <path d="M389 376c1-55 117-55 128 0" fill="none" stroke="#344638" stroke-width="16"/>
+  <path d="M480 384h48l-10 35h-28Z" fill="#f7f5ed"/>
+  <circle cx="507" cy="413" r="34" fill="#f7f5ed"/>
+  <path d="m490 414 12 12 23-27" fill="none" stroke="#789575" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M676 250h70v109h-70Z" fill="#91ad8f"/>
+  <path d="M663 250h96" stroke="#344638" stroke-width="12" stroke-linecap="round"/>
+  <path d="M680 250c-8-39 8-63 35-76 17 27 15 55-2 76" fill="#789575"/>
+  <path d="M714 250c13-36 37-49 66-48-2 30-20 51-50 59" fill="#789575"/>
+</svg>

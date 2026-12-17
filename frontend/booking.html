@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Service — UnityGig</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="assets/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="ug-navbar-container"></div>
+
+    <main class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="ug-card p-4">
+                    <h3 class="mb-1">Book a Cooperative Service</h3>
+                    <p class="text-ug-muted small mb-4">SmartSkill automatically recommends the best verified local workers for your selected service.</p>
+                    <div id="bookingAlert" class="alert d-none small"></div>
+
+                    <form id="bookingForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Select Service</label>
+                            <select id="bService" class="form-select" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Select Verified Worker (Ranked by SmartSkill)</label>
+                            <select id="bWorker" class="form-select" required></select>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Preferred Date</label>
+                                <input type="date" id="bDate" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Preferred Time</label>
+                                <input type="time" id="bTime" class="form-control" value="10:00" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Service Address</label>
+                            <input type="text" id="bAddress" class="form-control" placeholder="House/Flat no, Street, Neighborhood" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Additional Requirements</label>
+                            <textarea id="bReq" class="form-control" rows="3" placeholder="Describe the issue or specific instructions..."></textarea>
+                        </div>
+
+                        <div class="ug-promo-band p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-ug-muted">Estimated Service Charge</div>
+                                <div class="fs-4 fw-bold" id="bEstimate">₹0.00</div>
+                            </div>
+                            <div class="text-end small text-ug-muted">
+                                <div>95% goes directly to worker</div>
+                                <div>5% FairPay cooperative fee</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submitBookingBtn" class="btn btn-ug-primary w-100 py-2">Submit Booking Request</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="ug-card p-4 mb-4">
+                    <h5 class="mb-3"><i class="bi bi-cpu text-success me-2"></i>SmartSkill Match Insights</h5>
+                    <div id="smartSkillList" class="d-grid gap-2 small text-ug-muted">
+                        Select a service to view SmartSkill worker scores.
+                    </div>
+                </div>
+                <div class="ug-card p-4">
+                    <h5 class="mb-3">My Recent Bookings</h5>
+                    <div id="recentBookingsList" class="d-grid gap-2 small">
+                        <span class="text-ug-muted">Sign in as a customer to view your live booking statuses.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="ug-footer-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="config/api.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        let servicesMap = {};
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            renderNavbar("booking");
+            renderFooter();
+
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("bDate").min = today;
+            document.getElementById("bDate").value = today;
+
+            const user = authStorage.getUser();
+            if (user && user.address) {
+                document.getElementById("bAddress").value = `${user.address}${user.city ? ', ' + user.city : ''}`;
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const preServiceId = params.get("service_id");
+            const preWorkerId = params.get("worker_id");
+
+            try {
+                const svcRes = await apiRequest("/services", { skipAuthRedirect: true });
+                const services = svcRes.services || [];
+                const svcSelect = document.getElementById("bService");
+                svcSelect.innerHTML = services.map(s => {
+                    servicesMap[s.service_id] = s;
+                    return `<option value="${s.service_id}">${escapeHtml(s.title)} (${escapeHtml(s.category)}) — ${formatINR(s.base_price)}</option>`;
+                }).join("");
+
+                if (preServiceId && servicesMap[preServiceId]) {
+                    svcSelect.value = preServiceId;
+                }
+
+                svcSelect.addEventListener("change", () => loadMatchingWorkers(preWorkerId));
+                await loadMatchingWorkers(preWorkerId);
+
+                if (user) loadMyBookings();
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+
+            document.getElementById("bookingForm").addEventListener("submit", submitBooking);
+        });
+
+        async function loadMatchingWorkers(preWorkerId = null) {
+            const sid = document.getElementById("bService").value;
+            const svc = servicesMap[sid];
+            if (!svc) return;
+
+            document.getElementById("bEstimate").textContent = formatINR(svc.base_price);
+
+            const res = await apiRequest(`/workers?smart_match=1&category=${encodeURIComponent(svc.category)}`, { skipAuthRedirect: true });
+            const verified = (res.workers || []).filter(w => w.verification_status === "verified");
+
+            const wSelect = document.getElementById("bWorker");
+            wSelect.innerHTML = verified.map(w =>
+                `<option value="${w.worker_id}">${escapeHtml(w.full_name)} — Match ${w.match_score}% (${w.distance_km} km, ★${Number(w.rating_avg || 0).toFixed(1)})</option>`
+            ).join("");
+
+            if (preWorkerId) {
+                const opt = Array.from(wSelect.options).find(o => o.value === String(preWorkerId));
+                if (opt) wSelect.value = preWorkerId;
+            }
+
+            document.getElementById("smartSkillList").innerHTML = verified.slice(0, 4).map(w => `
+                <div class="border rounded-3 p-2 bg-white">
+                    <div class="d-flex justify-content-between fw-semibold text-dark">
+                        <span>${escapeHtml(w.full_name)}</span>
+                        <span class="badge badge-ug-sage">${w.match_score}% match</span>
+                    </div>
+                    <div class="text-ug-muted">${escapeHtml(w.service_location)} &bull; ${w.distance_km} km &bull; ${statusBadge(w.availability_status)}</div>
+                </div>
+            `).join("") || `<div class="text-ug-muted">No verified workers matched.</div>`;
+        }
+
+        async function loadMyBookings() {
+            try {
+                const res = await apiRequest("/bookings");
+                const list = (res.bookings || []).slice(0, 5);
+                document.getElementById("recentBookingsList").innerHTML = list.length
+                    ? list.map(b => `
+                        <div class="border rounded-3 p-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>${escapeHtml(b.service_title)}</strong>
+                                ${statusBadge(b.status)}
+                            </div>
+                            <div class="text-ug-muted">${escapeHtml(b.worker_name)} &bull; ${b.booking_date}</div>
+                        </div>
+                    `).join("")
+                    : `<span class="text-ug-muted">No bookings yet.</span>`;
+            } catch {
+                // ignore if not logged in
+            }
+        }
+
+        async function submitBooking(e) {
+            e.preventDefault();
+            const user = authStorage.requireAuth(["customer"]);
+            if (!user) return;
+
+            const sid = document.getElementById("bService").value;
+            const svc = servicesMap[sid];
+            const btn = document.getElementById("submitBookingBtn");
+            btn.disabled = true;
+            btn.textContent = "Submitting...";
+
+            try {
+                const res = await apiRequest("/bookings", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        service_id: Number(sid),
+                        worker_id: Number(document.getElementById("bWorker").value),
+                        booking_date: document.getElementById("bDate").value,
+                        booking_time: document.getElementById("bTime").value,
+                        service_address: document.getElementById("bAddress").value.trim(),
+                        requirements: document.getElementById("bReq").value.trim(),
+                        estimated_amount: svc ? svc.base_price : 500
+                    })
+                });
+                const alertEl = document.getElementById("bookingAlert");
+                alertEl.className = "alert alert-success small";
+                alertEl.textContent = res.message + " Redirecting to your dashboard...";
+                setTimeout(() => window.location.href = "customer-dashboard.html", 1200);
+            } catch (err) {
+                const alertEl = document.getElementById("bookingAlert");
+                alertEl.className = "alert alert-danger small";
+                alertEl.textContent = err.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Submit Booking Request";
+            }
+        }
+    </script>
+</body>
+</html>
