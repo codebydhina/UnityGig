@@ -1,5 +1,8 @@
+import os
+
 from flask import Flask, jsonify
 from flask_cors import CORS
+
 from config import Config
 from routes.auth_routes import auth_bp, bcrypt
 from routes.customer_routes import customer_bp
@@ -18,10 +21,31 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # Configure allowed frontend domains.
+    frontend_origins = os.getenv(
+        "FRONTEND_ORIGINS",
+        "http://127.0.0.1:5500,http://localhost:5500"
+    )
+
+    allowed_origins = [
+        origin.strip()
+        for origin in frontend_origins.split(",")
+        if origin.strip()
+    ]
+
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": allowed_origins
+            }
+        }
+    )
+
     bcrypt.init_app(app)
 
-    for bp in (
+    # Register all existing UnityGig blueprints.
+    blueprints = (
         auth_bp,
         customer_bp,
         worker_bp,
@@ -33,25 +57,45 @@ def create_app():
         training_bp,
         notification_bp,
         admin_bp,
-    ):
+    )
+
+    for bp in blueprints:
         app.register_blueprint(bp)
 
     @app.route("/api/health", methods=["GET"])
     def health():
-        return jsonify({"status": "ok", "platform": "UnityGig API"}), 200
+        return jsonify({
+            "status": "ok",
+            "platform": "UnityGig API"
+        }), 200
 
     @app.errorhandler(404)
     def not_found(_e):
-        return jsonify({"error": "Endpoint not found."}), 404
+        return jsonify({
+            "error": "Endpoint not found."
+        }), 404
 
     @app.errorhandler(500)
     def server_error(e):
-        return jsonify({"error": "Internal server error.", "details": str(e) if Config.DEBUG else None}), 500
+        response = {
+            "error": "Internal server error."
+        }
+
+        if Config.DEBUG:
+            response["details"] = str(e)
+
+        return jsonify(response), 500
 
     return app
 
 
+# Vercel detects this Flask application.
 app = create_app()
 
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=Config.PORT, debug=Config.DEBUG)
+    app.run(
+        host="127.0.0.1",
+        port=Config.PORT,
+        debug=Config.DEBUG
+    )
