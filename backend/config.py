@@ -27,7 +27,7 @@ class Config:
 
     # CORS
     CORS_ORIGINS = [
-        origin.strip()
+        origin.strip().rstrip("/")
         for origin in os.getenv(
             "CORS_ORIGINS",
             "https://unity-gig.vercel.app,http://127.0.0.1:5500,http://localhost:5500"
